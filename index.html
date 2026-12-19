@@ -616,6 +616,8 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
         <div class="reveal d2">
           <form @submit.prevent="sendMail($event)" novalidate>
+            <input type="hidden" name="access_key" value="c7407675-700f-4766-bcd8-0e762fc84609">
+            <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off">
             <div class="flex flex-col gap-4">
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -699,15 +701,30 @@ function app() {
       }
     },
 
-    // no backend: open the visitor's mail client with the message pre-filled
-    sendMail(e) {
+    async sendMail(e) {
       const f = e.target;
-      const name = f.name.value.trim();
-      const email = f.email.value.trim();
-      const subject = f.subject.value.trim() || 'Project inquiry';
-      const body = f.message.value.trim() + '\n\n— ' + name + ' (' + email + ')';
-      window.location.href = 'mailto:hichem.ali.tn@gmail.com?subject=' +
-        encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      const btn = f.querySelector('button[type="submit"]');
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(f),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message);
+        f.reset();
+        btn.textContent = 'Message sent ✓';
+      } catch (err) {
+        btn.textContent = 'Failed, try again';
+      } finally {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = label;
+        }, 4000);
+      }
     }
   }
 }
