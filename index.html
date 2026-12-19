@@ -98,6 +98,11 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     </ul>
 
     <div class="flex items-center gap-3">
+      <!-- language -->
+      <div class="flex items-center gap-0.5 p-0.5 rounded-full border border-zinc-200 dark:border-zinc-800 text-xs font-medium">
+        <button type="button" @click="setLang('en')" :aria-pressed="lang === 'en'" :class="lang === 'en' ? 'bg-accent text-white' : 'text-zinc-500 dark:text-zinc-400'" class="px-2.5 py-1 rounded-full transition-colors">EN</button>
+        <button type="button" @click="setLang('fr')" :aria-pressed="lang === 'fr'" :class="lang === 'fr' ? 'bg-accent text-white' : 'text-zinc-500 dark:text-zinc-400'" class="px-2.5 py-1 rounded-full transition-colors">FR</button>
+      </div>
       <!-- dark toggle -->
       <button @click="dark=!dark" class="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors" :aria-label="dark?'Light mode':'Dark mode'">
         <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -622,28 +627,37 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label for="fname" class="block text-xs font-medium text-zinc-400 mb-1.5">Name <span aria-hidden="true">*</span></label>
+                  <p x-show="errors.name" x-text="errors.name" role="alert" class="text-xs text-red-400 mb-1.5"></p>
                   <input type="text" id="fname" name="name" placeholder="Jane Smith" required autocomplete="name"
+                    :aria-invalid="!!errors.name" @input="clear('name')"
                     class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
                 </div>
                 <div>
                   <label for="femail" class="block text-xs font-medium text-zinc-400 mb-1.5">Email <span aria-hidden="true">*</span></label>
+                  <p x-show="errors.email" x-text="errors.email" role="alert" class="text-xs text-red-400 mb-1.5"></p>
                   <input type="email" id="femail" name="email" placeholder="jane@company.com" required autocomplete="email"
+                    :aria-invalid="!!errors.email" @input="clear('email')"
                     class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
                 </div>
               </div>
               <div>
-                <label for="fsubject" class="block text-xs font-medium text-zinc-400 mb-1.5">Subject</label>
-                <input type="text" id="fsubject" name="subject" placeholder="Project inquiry"
+                <label for="fsubject" class="block text-xs font-medium text-zinc-400 mb-1.5">Subject <span aria-hidden="true">*</span></label>
+                <p x-show="errors.subject" x-text="errors.subject" role="alert" class="text-xs text-red-400 mb-1.5"></p>
+                <input type="text" id="fsubject" name="subject" placeholder="Project inquiry" required
+                  :aria-invalid="!!errors.subject" @input="clear('subject')"
                   class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
               </div>
               <div>
                 <label for="fmessage" class="block text-xs font-medium text-zinc-400 mb-1.5">Message <span aria-hidden="true">*</span></label>
+                <p x-show="errors.message" x-text="errors.message" role="alert" class="text-xs text-red-400 mb-1.5"></p>
                 <textarea id="fmessage" name="message" rows="4" placeholder="Tell me about your project..." required
+                  :aria-invalid="!!errors.message" @input="clear('message')"
                   class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
               </div>
-              <button type="submit" class="shimmer w-full bg-accent text-white font-display font-bold text-sm py-3.5 rounded-xl hover:bg-accent-light transition-colors">
+              <button type="submit" x-show="!sent" class="shimmer w-full bg-accent text-white font-display font-bold text-sm py-3.5 rounded-xl hover:bg-accent-light transition-colors">
                 Send message →
               </button>
+              <div x-show="sent" x-cloak class="text-center text-sm font-medium text-green-500 bg-green-500/10 border border-green-500 rounded-xl py-3.5 px-4">Thanks! Your message has been sent. I'll get back to you soon.</div>
             </div>
           </form>
         </div>
@@ -662,14 +676,186 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 </footer>
 
 <script>
+const FR = {
+  "Work": "Travaux",
+  "Experience": "Expérience",
+  "About": "À propos",
+  "Contact": "Contact",
+  "CV / Resume": "CV / Résumé",
+  "Hire me": "Me recruter",
+  "Hire me →": "Me recruter →",
+  "Open to opportunities": "Ouvert aux opportunités",
+  "Hi, I'm": "Bonjour, je suis",
+  "Senior Backend & Web3 Engineer": "Ingénieur Backend & Web3 senior",
+  ". 17+ years architecting serverless cloud platforms, distributed backends, and EVM smart contract systems.": ". 17+ ans d'expérience en conception de plateformes cloud serverless, de backends distribués et de systèmes de smart contracts EVM.",
+  "View my work": "Voir mes travaux",
+  "Get in touch": "Me contacter",
+  "Years experience": "Ans d'expérience",
+  "Projects shipped": "Projets livrés",
+  "Happy clients": "Clients satisfaits",
+  "The work": "Ce que je fais",
+  "Services": "Services",
+  "Web2 & Web3 + AI": "Web2 & Web3 + IA",
+  "Full-cycle product development: traditional web platforms, wallets, smart contracts and on-chain integrations, with AI capabilities designed in from the start.": "Développement produit de bout en bout : plateformes web classiques, wallets, smart contracts et intégrations on-chain, avec des capacités IA conçues dès le départ.",
+  "LLM-powered features, agent workflows and intelligent automation ship alongside the product, so the software does more than store data.": "Fonctionnalités LLM, workflows d'agents et automatisation intelligente livrés avec le produit, pour que le logiciel fasse plus que stocker des données.",
+  "AI-native": "Natif IA",
+  "Audit & Security": "Audit & Sécurité",
+  "Codebase, architecture and infrastructure audits: threat modelling, dependency and secrets review, and penetration-test readiness, before something finds the hole for you.": "Audits du code, de l'architecture et de l'infrastructure : modélisation des menaces, revue des dépendances et des secrets, et préparation aux tests d'intrusion, avant que quelqu'un d'autre ne trouve la faille.",
+  "A prioritized report of what to fix, in what order, with effort estimates, and remediation support if you want us to do the work.": "Un rapport priorisé des corrections à faire, dans quel ordre, avec une estimation d'effort, et un accompagnement si vous voulez que nous réalisions le travail.",
+  "Consulting": "Conseil",
+  "Threat modelling": "Modélisation des menaces",
+  "Fixed scope": "Périmètre fixe",
+  "Optimization & Migration": "Optimisation & Migration",
+  "Performance and cost optimization, plus deep migration to a different language or stack (Rust, Go, Node) without a rewrite that never ends.": "Optimisation des performances et des coûts, et migration en profondeur vers un autre langage ou stack (Rust, Go, Node) sans réécriture interminable.",
+  "Phased migrations behind stable interfaces: every stage ships to production, and the old system keeps working until the new one has earned its place.": "Migrations par étapes derrière des interfaces stables : chaque étape part en production, et l'ancien système reste opérationnel jusqu'à ce que le nouveau ait fait ses preuves.",
+  "Containerized deployments, CI/CD pipelines, infrastructure as code and observability, set up so shipping is boring and a rollback is one command.": "Déploiements conteneurisés, pipelines CI/CD, infrastructure as code et observabilité, pour que livrer soit sans surprise et qu'un rollback tienne en une commande.",
+  "Cost-aware infrastructure on AWS or Linux with monitoring and alerting from day one.": "Infrastructure maîtrisée en coûts sur AWS ou Linux, avec monitoring et alertes dès le premier jour.",
+  "Selected work": "Travaux sélectionnés",
+  "Featured": "À la une",
+  "VIWOX · 2012 – Present": "VIWOX · 2012 – Aujourd'hui",
+  "Production EVM smart contracts for ERC-20 tokens, staking, and pool management.": "Smart contracts EVM en production pour tokens ERC-20, staking et gestion de pools.",
+  "Real-time off-chain indexing pipelines feed responsive dApp interfaces built with Wagmi and Viem.": "Pipelines d'indexation off-chain temps réel alimentant des interfaces dApp réactives construites avec Wagmi et Viem.",
+  "Live →": "En ligne →",
+  "Repository →": "Dépôt →",
+  "Real-time Web & WebSocket Platforms": "Plateformes web temps réel & WebSocket",
+  "Distributed RESTful and WebSocket systems using Mercure, Redis, and MongoDB or PostgreSQL. Query bottlenecks were optimized for high concurrency.": "Systèmes distribués REST et WebSocket avec Mercure, Redis, MongoDB ou PostgreSQL. Les goulots d'étranglement des requêtes ont été optimisés pour une forte concurrence.",
+  "Serverless Cloud Migration": "Migration cloud serverless",
+  "Moved high-traffic legacy monolithic backends onto AWS Lambda and Bref. Compute infrastructure costs dropped by 35%.": "Migration de backends monolithiques historiques à fort trafic vers AWS Lambda et Bref. Les coûts d'infrastructure de calcul ont baissé de 35 %.",
+  "Built for autoscaling reliability under variable traffic.": "Conçu pour la fiabilité de l'autoscaling sous trafic variable.",
+  "Testimonials": "Témoignages",
+  "What clients say": "Ce que disent mes clients",
+  "AI & agents": "IA & agents",
+  "AI-assisted engineering": "Ingénierie assistée par IA",
+  "Node.js / TypeScript to Rust migration": "Migration Node.js / TypeScript vers Rust",
+  "Used AI assistance to migrate an entire project from Node.js and TypeScript to Rust, from architecture planning through to the finished code.": "Migration complète d'un projet de Node.js et TypeScript vers Rust avec l'aide de l'IA, de la planification de l'architecture jusqu'au code final.",
+  "Migration": "Migration",
+  "Agentic development workflows": "Workflows de développement agentique",
+  "Detailed, automated workflows where AI agents plan, implement and check changes in defined steps, with a review gate before anything is merged.": "Workflows automatisés et détaillés où des agents IA planifient, implémentent et vérifient les changements par étapes définies, avec une validation avant toute fusion.",
+  "Automation": "Automatisation",
+  "Code review": "Revue de code",
+  "Designing AI agents": "Concevoir des agents IA",
+  "Agents built with clearly defined tools, scoped context and structured outputs, with human approval before any destructive action.": "Agents construits avec des outils clairement définis, un contexte délimité et des sorties structurées, avec validation humaine avant toute action destructive.",
+  "Tool use": "Usage d'outils",
+  "Prompt design": "Conception de prompts",
+  "What clients look for in AI": "Ce que recherchent les clients en IA",
+  "AI that fits into existing systems: reliable outputs, controlled costs, data privacy, and a clear way to test and roll back changes.": "Une IA qui s'intègre aux systèmes existants : sorties fiables, coûts maîtrisés, confidentialité des données et un moyen clair de tester et d'annuler les changements.",
+  "Integration": "Intégration",
+  "Cost control": "Maîtrise des coûts",
+  "Privacy": "Confidentialité",
+  "Career": "Parcours",
+  "Senior Web2/Web3 Engineer": "Ingénieur Web2/Web3 senior",
+  "2012 – Present": "2012 – Aujourd'hui",
+  "Sole Proprietorship. Architected and deployed production EVM smart contracts, migrated high-traffic legacy monolithic backends to AWS Lambda and Bref, and designed real-time distributed web platforms.": "Entreprise individuelle. Conception et déploiement de smart contracts EVM en production, migration de backends monolithiques historiques à fort trafic vers AWS Lambda et Bref, et conception de plateformes web distribuées en temps réel.",
+  "EVM Smart Contracts (Solidity, Foundry) & dApp Interfaces (Wagmi, Viem)": "Smart contracts EVM (Solidity, Foundry) & interfaces dApp (Wagmi, Viem)",
+  "Serverless Cloud Modernization (AWS Lambda, Bref) cutting costs by 35%": "Modernisation cloud serverless (AWS Lambda, Bref), coûts réduits de 35 %",
+  "Real-Time Systems & WebSocket Architecture (Mercure, Redis, Node.js)": "Systèmes temps réel & architecture WebSocket (Mercure, Redis, Node.js)",
+  "DevOps Automation & CI/CD Pipelines (Docker, GitHub Actions)": "Automatisation DevOps & pipelines CI/CD (Docker, GitHub Actions)",
+  "PHP Senior Developer": "Développeur PHP senior",
+  "Developed scalable internal architecture tools, automated deployment scripts, and engineered comprehensive unit and functional test suites using PHP, Symfony, and PHPUnit.": "Développement d'outils d'architecture internes évolutifs, de scripts de déploiement automatisés et de suites de tests unitaires et fonctionnels complètes avec PHP, Symfony et PHPUnit.",
+  "Scalable internal tooling and deployment automation": "Outillage interne évolutif et automatisation des déploiements",
+  "Comprehensive test suites with PHP, Symfony, and PHPUnit": "Suites de tests complètes avec PHP, Symfony et PHPUnit",
+  "PHP Mid-Senior Developer / Technical Leader": "Développeur PHP confirmé / Lead technique",
+  "Led technical architecture and end-to-end delivery of client web platforms, mentoring junior developers in clean architecture standards.": "Pilotage de l'architecture technique et de la livraison de bout en bout de plateformes web clients, avec encadrement de développeurs juniors sur les standards d'architecture propre.",
+  "Technical architecture and end-to-end delivery": "Architecture technique et livraison de bout en bout",
+  "Mentored junior developers in clean architecture standards": "Encadrement de développeurs juniors sur les standards d'architecture propre",
+  "Education": "Formation",
+  "IT Diploma in Technology T.S.I.C (Software Engineering)": "Diplôme en informatique T.S.I.C (génie logiciel)",
+  "The Higher Institute of Technology (ISET Ariana) · 2002 – 2006": "Institut supérieur des technologies (ISET Ariana) · 2002 – 2006",
+  "Bachelor (Specialization in Technology)": "Baccalauréat (spécialisation technologie)",
+  "Lycee Abou el kasem chebbi · 2002": "Lycée Abou el kasem chebbi · 2002",
+  "About me": "À propos de moi",
+  "A bit about": "En bref,",
+  "who I am": "qui je suis",
+  "Senior Backend & Web3 Engineer with 17+ years of experience architecting resilient, high-throughput cloud platforms, event-driven microservices, and EVM smart contract systems.": "Ingénieur Backend & Web3 senior avec plus de 17 ans d'expérience dans la conception de plateformes cloud résilientes à haut débit, de microservices event-driven et de systèmes de smart contracts EVM.",
+  "Proven technical lead skilled in full lifecycle delivery across distributed backend architectures (TypeScript / Node.js, Rust, PHP/Bref), serverless AWS cloud infrastructure, and low-latency Web3 data pipelines.": "Lead technique éprouvé, maîtrisant le cycle de livraison complet sur des architectures backend distribuées (TypeScript / Node.js, Rust, PHP/Bref), une infrastructure cloud AWS serverless et des pipelines de données Web3 à faible latence.",
+  "Focused on clean system design, production safety, and high-velocity AI-assisted engineering workflows.": "Concentré sur la conception saine des systèmes, la sûreté en production et des workflows d'ingénierie assistés par IA à haute vélocité.",
+  "I use AI agents day to day: I used them to migrate an entire project from TypeScript to Rust, and I build automated agent workflows with a review step before anything is merged.": "J'utilise des agents IA au quotidien : je m'en suis servi pour migrer un projet entier de TypeScript vers Rust, et je construis des workflows d'agents automatisés avec une étape de revue avant toute fusion.",
+  "Languages": "Langues",
+  "Arabic · Native": "Arabe · Langue maternelle",
+  "English · Fluent": "Anglais · Courant",
+  "French · Fluent": "Français · Courant",
+  "Stack & tools": "Stack & outils",
+  "Languages & Core": "Langages & cœur",
+  "Tools & DevOps": "Outils & DevOps",
+  "Let's work": "Travaillons",
+  "together": "ensemble",
+  "Open to senior backend, cloud, and Web3 engagements. Based in Tunisia.": "Disponible pour des missions backend, cloud et Web3 senior. Basé en Tunisie.",
+  "Tunisia": "Tunisie",
+  "Name": "Nom",
+  "Subject": "Sujet",
+  "Message": "Message",
+  "Send message →": "Envoyer le message →",
+  "Hichem Ali. All rights reserved.": "Hichem Ali. Tous droits réservés.",
+  "Main navigation": "Navigation principale",
+  "Toggle menu": "Ouvrir le menu",
+  "VIWOX Web3 infrastructure dashboard": "Tableau de bord de l'infrastructure Web3 VIWOX",
+  "Real-time web platform dashboard": "Tableau de bord d'une plateforme web temps réel",
+  "Serverless cloud migration": "Migration cloud serverless",
+  "Project inquiry": "Demande de projet",
+  "Tell me about your project...": "Parlez-moi de votre projet...",
+  "Sending…": "Envoi…",
+  "Name is required.": "Le nom est requis.",
+  "Email is required.": "L'e-mail est requis.",
+  "Enter a valid email address.": "Saisissez une adresse e-mail valide.",
+  "Subject is required.": "Le sujet est requis.",
+  "Message is required.": "Le message est requis.",
+  "Thanks! Your message has been sent. I'll get back to you soon.": "Merci ! Votre message a bien été envoyé. Je vous répondrai rapidement.",
+  "Failed, try again": "Échec, réessayez",
+};
+
+const I18N_ATTRS = ['alt', 'placeholder', 'aria-label'];
+const enText = new WeakMap();
+const enAttr = new WeakMap();
+
+function tr(s) {
+  return (document.documentElement.lang === 'fr' && FR[s]) || s;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// strips HTML tags and control characters; keeps line breaks
+function cleanText(v) {
+  return v.replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+}
+// single-line fields: also collapses whitespace
+function clean(v) {
+  return cleanText(v).replace(/\s+/g, ' ');
+}
+
+// swaps visible text and attributes; English originals are kept so switching back is exact
+function applyLang(lang) {
+  const fr = lang === 'fr' ? FR : {};
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode()); ) {
+    if (node.parentElement.closest('script, style')) continue;
+    if (!enText.has(node)) enText.set(node, node.nodeValue);
+    const en = enText.get(node);
+    const core = en.trim();
+    node.nodeValue = fr[core] ? en.replace(core, fr[core]) : en;
+  }
+  for (const el of document.querySelectorAll('[alt], [placeholder], [aria-label]')) {
+    if (!enAttr.has(el)) enAttr.set(el, {});
+    const saved = enAttr.get(el);
+    for (const attr of I18N_ATTRS) {
+      if (!el.hasAttribute(attr)) continue;
+      saved[attr] ??= el.getAttribute(attr);
+      el.setAttribute(attr, fr[saved[attr]] || saved[attr]);
+    }
+  }
+}
+
 function app() {
   return {
+    lang: 'en',
     dark: false,
+    sent: false,
+    errors: {},
     mm: false,
     sc: false,
     s: 'hero',
 
     init() {
+      const browserFr = (navigator.languages || [navigator.language]).some(l => l.toLowerCase().startsWith('fr'));
+      this.setLang(localStorage.getItem('lang') || (browserFr ? 'fr' : 'en'));
       // dark mode
       this.dark = localStorage.getItem('theme') === 'dark' ||
         (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -701,12 +887,45 @@ function app() {
       }
     },
 
+    setLang(l) {
+      this.lang = l;
+      localStorage.setItem('lang', l);
+      document.documentElement.lang = l;
+      applyLang(l);
+    },
+
+    clear(k) {
+      if (this.errors[k]) this.errors = { ...this.errors, [k]: '' };
+    },
+
     async sendMail(e) {
       const f = e.target;
+      const field = n => f.elements.namedItem(n);
+      if (field('botcheck').checked) return;
+      const values = {
+        name: clean(field('name').value),
+        email: clean(field('email').value),
+        subject: clean(field('subject').value),
+        message: cleanText(field('message').value),
+      };
+      const errors = {};
+      if (!values.name) errors.name = tr('Name is required.');
+      if (!values.email) errors.email = tr('Email is required.');
+      else if (!EMAIL_RE.test(values.email)) errors.email = tr('Enter a valid email address.');
+      if (!values.subject) errors.subject = tr('Subject is required.');
+      if (!values.message) errors.message = tr('Message is required.');
+      this.errors = errors;
+      const firstInvalid = Object.keys(errors)[0];
+      if (firstInvalid) {
+        field(firstInvalid).focus();
+        return;
+      }
+      for (const [k, v] of Object.entries(values)) field(k).value = v;
+
       const btn = f.querySelector('button[type="submit"]');
       const label = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Sending…';
+      btn.textContent = tr('Sending…');
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
@@ -716,15 +935,17 @@ function app() {
         const json = await res.json();
         if (!json.success) throw new Error(json.message);
         f.reset();
-        btn.textContent = 'Message sent ✓';
+        this.sent = true;
       } catch (err) {
-        btn.textContent = 'Failed, try again';
-      } finally {
+        btn.textContent = tr('Failed, try again');
         setTimeout(() => {
           btn.disabled = false;
           btn.textContent = label;
         }, 4000);
+        return;
       }
+      btn.disabled = false;
+      btn.textContent = label;
     }
   }
 }
